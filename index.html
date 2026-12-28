@@ -47,17 +47,20 @@
     .summary strong { color:var(--ink); font-size:13px; }
     .table-shell { background:white; border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); overflow:hidden; }
     .table-scroll { overflow-x:auto; }
-    table { border-collapse:separate; border-spacing:0; width:100%; min-width:1240px; table-layout:fixed; }
-    col.commission { width:160px; }
-    col.customer { width:130px; }
-    col.machine { width:120px; }
-    col.stage { width:125px; }
-    col.fat { width:110px; }
-    col.price { width:115px; }
-    col.diary { width:auto; min-width:430px; }
-    col.actions { width:42px; }
-    thead th { position:sticky; top:0; z-index:2; background:#f7f9fa; color:#637480; border-bottom:1px solid var(--line); text-align:left; padding:12px 10px; font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:750; }
+    table { border-collapse:separate; border-spacing:0; width:100%; min-width:1315px; table-layout:fixed; }
+    col.commission { width:170px; }
+    col.customer { width:140px; }
+    col.machine { width:125px; }
+    col.stage { width:160px; }
+    col.fat { width:155px; }
+    col.price { width:145px; }
+    col.diary { width:420px; min-width:360px; }
+    col.actions { width:45px; }
+    thead th { position:sticky; top:0; z-index:2; background:#f7f9fa; color:#637480; border-bottom:1px solid var(--line); text-align:left; padding:12px 12px 12px 10px; font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:750; }
     thead th button { background:none; border:0; padding:0; color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; display:inline-flex; align-items:center; gap:5px; }
+    thead th.resizable { position:sticky; }
+    .column-resizer { position:absolute; z-index:4; top:0; right:-3px; width:8px; height:100%; cursor:col-resize; touch-action:none; }
+    .column-resizer:hover, .column-resizer.dragging { background:rgba(22,124,128,.25); }
     thead th button:hover { color:var(--teal); }
     tbody tr.project-row td { border-bottom:1px solid var(--line); padding:11px 9px; vertical-align:top; background:white; }
     tbody tr.project-row:last-child td { border-bottom:0; }
@@ -70,8 +73,18 @@
     .folder-btn, .icon-btn { border:0; background:transparent; color:#81909a; border-radius:6px; width:27px; height:28px; display:grid; place-items:center; flex:0 0 auto; }
     .folder-btn:hover, .icon-btn:hover { background:var(--teal-soft); color:var(--teal); }
     .folder-hint { font-size:9px; color:#9aa6ad; padding-left:7px; margin-top:1px; }
+    .stage-wrap { display:flex; align-items:center; gap:7px; }
+    .stage-wrap .stage-input { flex:1; min-width:0; }
     .stage-input { background:#f4f7f8; border-color:#edf1f3; font-weight:650; color:#365365; }
-    .date-input { color:#425966; }
+    .stage-dot { width:13px; height:13px; border-radius:50%; flex:0 0 13px; display:inline-grid; place-items:center; border:1px solid rgba(30,50,60,.18); background:#cbd4d9; }
+    .stage-dot.kickoff { background:#fff; border:1px solid #9aa8ae; }
+    .stage-dot.purchasing { background:#f2c94c; border-color:#d6ad2e; }
+    .stage-dot.assemblying { background:#f2994a; border-color:#d77d2d; }
+    .stage-dot.fat { background:#35a66b; border-color:#258653; }
+    .stage-dot.completed { background:#26965b; border-color:#187744; color:#fff; font-size:10px; line-height:1; }
+    .stage-dot.completed::after { content:'⚑'; transform:translateY(-.3px); }
+    .date-input { color:#425966; min-width:132px; width:100%; }
+    .date-input.fat-soon { background:#ffe0de; border-color:#e7a19b; color:#9c2f2a; font-weight:750; }
     .price-wrap { position:relative; }
     .price-wrap:before { content:"€"; position:absolute; left:7px; top:13px; color:#87949c; font-size:11px; pointer-events:none; }
     .price-input { padding-left:20px; text-align:right; font-variant-numeric:tabular-nums; }
@@ -79,12 +92,14 @@
     .diary-scroll { height:126px; overflow-y:auto; overscroll-behavior:contain; border:1px solid #e8edef; border-radius:8px; background:#fbfcfc; padding:7px 9px; scrollbar-width:thin; scrollbar-color:#c4d0d5 transparent; }
     .diary-scroll::-webkit-scrollbar { width:7px; }
     .diary-scroll::-webkit-scrollbar-thumb { background:#c4d0d5; border-radius:8px; }
-    .diary-entry { padding:5px 0 7px; border-bottom:1px solid #edf1f2; display:grid; grid-template-columns:105px minmax(0,1fr) 22px; gap:8px; align-items:start; }
+    .diary-entry { padding:5px 0 7px; border-bottom:1px solid #edf1f2; display:grid; grid-template-columns:76px minmax(0,1fr) 42px; gap:7px; align-items:start; }
     .diary-entry:last-child { border-bottom:0; }
     .diary-date { font-size:10px; color:#82919a; white-space:nowrap; padding-top:2px; font-variant-numeric:tabular-nums; }
     .diary-text { font-size:11px; line-height:1.45; color:#344c5a; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .delete-note { border:0; background:transparent; color:#aab4bb; font-size:15px; line-height:1; padding:0; }
-    .delete-note:hover { color:var(--red); }
+    .note-actions { display:flex; align-items:flex-start; justify-content:flex-end; gap:3px; }
+    .edit-note, .delete-note { border:0; background:transparent; color:#9aa8af; font-size:13px; line-height:1; padding:2px 3px; border-radius:4px; }
+    .edit-note:hover { color:var(--teal); background:var(--teal-soft); }
+    .delete-note:hover { color:var(--red); background:#fff0ef; }
     .empty-diary { color:#9aa6ad; font-size:11px; font-style:italic; padding:9px 2px; }
     .diary-compose { display:flex; gap:6px; margin-top:7px; align-items:stretch; }
     .diary-input { min-width:0; flex:1; resize:vertical; min-height:34px; max-height:75px; border:1px solid #e5ebee; border-radius:7px; padding:7px 8px; font-size:11px; line-height:1.35; outline:none; color:var(--ink); }
@@ -106,7 +121,8 @@
     .modal h3 { margin:0 0 8px; font-size:18px; }
     .modal p { color:var(--muted); font-size:12px; line-height:1.5; margin:0 0 16px; }
     .modal label { display:block; font-size:11px; font-weight:700; color:#526571; margin-bottom:6px; }
-    .modal input { width:100%; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; margin-bottom:15px; }
+    .modal input, .modal textarea { width:100%; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; margin-bottom:15px; color:var(--ink); }
+    .modal textarea { min-height:130px; resize:vertical; line-height:1.45; }
     .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
     .btn-light { background:#f1f4f5; color:#425966; border-color:#e4eaed; }
     .btn-light:hover { background:#e8eef0; }
@@ -161,7 +177,7 @@
       <div class="table-scroll">
         <table>
           <colgroup>
-            <col class="commission"><col class="customer"><col class="machine"><col class="stage"><col class="fat"><col class="price"><col class="diary"><col class="actions">
+            <col class="commission" data-column="commission"><col class="customer" data-column="customer"><col class="machine" data-column="machine"><col class="stage" data-column="stage"><col class="fat" data-column="fatDate"><col class="price" data-column="totalPrice"><col class="diary" data-column="diary"><col class="actions" data-column="actions">
           </colgroup>
           <thead>
             <tr>
@@ -192,9 +208,9 @@
   </main>
 
   <datalist id="stageOptions">
-    <option value="Engineering"></option>
+    <option value="Kick off done"></option>
     <option value="Purchasing"></option>
-    <option value="Assembly"></option>
+    <option value="Assemblying"></option>
     <option value="FAT"></option>
     <option value="Installation"></option>
     <option value="SAT"></option>
@@ -214,12 +230,25 @@
       </div>
     </div>
   </div>
+  <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <div class="modal">
+      <h3 id="noteTitle">Edit diary entry</h3>
+      <p>The original date will be kept when you edit an existing entry.</p>
+      <label for="noteEditInput">Activity / note</label>
+      <textarea id="noteEditInput" placeholder="Write the activity or update…"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-light" id="noteCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="noteSave" type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       'use strict';
       const STORAGE_KEY = 'bocedi-project-tracker-v1';
+      const WIDTHS_KEY = 'bocedi-project-tracker-column-widths-v1';
       const rowsEl = document.getElementById('projectRows');
       const emptyState = document.getElementById('emptyState');
       const searchInput = document.getElementById('searchInput');
@@ -229,39 +258,36 @@
       const toastEl = document.getElementById('toast');
       const folderModal = document.getElementById('folderModal');
       const folderInput = document.getElementById('folderInput');
+      const noteModal = document.getElementById('noteModal');
+      const noteEditInput = document.getElementById('noteEditInput');
       let projects = loadProjects();
       let sortState = { key: 'commission', direction: 'asc' };
       let editingFolderId = null;
+      let editingNote = null;
       let toastTimer = null;
+      let resizeState = null;
 
       function makeId() {
         return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+      }
+      function normalizeProject(project) {
+        let stage = String(project.stage || '');
+        if (stage.toLowerCase() === 'engineering') stage = 'Kick off done';
+        if (stage.toLowerCase() === 'assembly') stage = 'Assemblying';
+        return {
+          id: project.id || makeId(), commission: project.commission || '', customer: project.customer || '',
+          machine: project.machine || '', stage, fatDate: project.fatDate || '', totalPrice: project.totalPrice ?? '',
+          folderLink: project.folderLink || '',
+          diary: Array.isArray(project.diary) ? project.diary.map(entry => ({
+            id: entry.id || makeId(), timestamp: entry.timestamp || entry.date || new Date().toISOString(), text: String(entry.text || '')
+          })) : []
+        };
       }
       function loadProjects() {
         try {
           const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
           return Array.isArray(parsed) ? parsed.map(normalizeProject) : [];
-        } catch (error) {
-          console.warn('Could not read local project data:', error);
-          return [];
-        }
-      }
-      function normalizeProject(project) {
-        return {
-          id: project.id || makeId(),
-          commission: project.commission || '',
-          customer: project.customer || '',
-          machine: project.machine || '',
-          stage: project.stage || '',
-          fatDate: project.fatDate || '',
-          totalPrice: project.totalPrice ?? '',
-          folderLink: project.folderLink || '',
-          diary: Array.isArray(project.diary) ? project.diary.map(entry => ({
-            id: entry.id || makeId(),
-            timestamp: entry.timestamp || new Date().toISOString(),
-            text: String(entry.text || '')
-          })) : []
-        };
+        } catch (error) { console.warn('Could not read local project data:', error); return []; }
       }
       function saveProjects() {
         try {
@@ -276,21 +302,54 @@
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       }
-      function formatDateTime(iso) {
-        const date = new Date(iso);
+      function formatDate(iso) {
+        if (!iso) return '';
+        const date = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
         if (Number.isNaN(date.getTime())) return '';
-        return new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(date);
+        return new Intl.DateTimeFormat('it-IT', {day:'2-digit', month:'2-digit', year:'numeric'}).format(date);
+      }
+      function parsePrice(value) {
+        let raw = String(value ?? '').trim().replace(/[€\s]/g, '');
+        if (!raw) return '';
+        if (raw.includes(',')) raw = raw.replace(/\./g, '').replace(',', '.');
+        else if (/^-?\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '');
+        const number = Number(raw);
+        return Number.isFinite(number) ? number : null;
       }
       function formatPrice(value) {
         if (value === '' || value === null || value === undefined) return '';
         const number = Number(value);
         if (!Number.isFinite(number)) return String(value);
-        return new Intl.NumberFormat('en-GB', {maximumFractionDigits:2}).format(number);
+        return new Intl.NumberFormat('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2}).format(number);
+      }
+      function stageClass(stage) {
+        const value = String(stage || '').trim().toLowerCase();
+        if (value === 'kick off done') return 'kickoff';
+        if (value === 'purchasing') return 'purchasing';
+        if (value === 'assemblying' || value === 'assembly') return 'assemblying';
+        if (value === 'fat') return 'fat';
+        if (value === 'completed') return 'completed';
+        return 'neutral';
+      }
+      function updateStageDot(input) {
+        const dot = input && input.parentElement.querySelector('.stage-dot');
+        if (!dot) return;
+        dot.className = 'stage-dot ' + stageClass(input.value);
+        dot.title = input.value || 'No stage selected';
+      }
+      function isFatSoon(value) {
+        if (!value) return false;
+        const target = new Date(value + 'T00:00:00');
+        if (Number.isNaN(target.getTime())) return false;
+        const today = new Date(); today.setHours(0,0,0,0);
+        const days = Math.ceil((target - today) / 86400000);
+        return days >= 0 && days < 30;
+      }
+      function updateFatDate(input) {
+        if (input) input.classList.toggle('fat-soon', isFatSoon(input.value));
       }
       function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
+        toastEl.textContent = message; toastEl.classList.add('show'); clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
       }
       function filteredAndSortedProjects() {
@@ -301,7 +360,7 @@
           let av = a[key] ?? '', bv = b[key] ?? '';
           if (key === 'totalPrice') { av = Number(av || 0); bv = Number(bv || 0); }
           if (key === 'fatDate') { av = av || '9999-12-31'; bv = bv || '9999-12-31'; }
-          const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), 'en', {numeric:true, sensitivity:'base'});
+          const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), 'it', {numeric:true, sensitivity:'base'});
           return direction === 'asc' ? result : -result;
         });
       }
@@ -311,208 +370,227 @@
           const diary = project.diary.slice().sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
           const diaryHtml = diary.length ? diary.map(entry => `
             <div class="diary-entry">
-              <span class="diary-date">${escapeHtml(formatDateTime(entry.timestamp))}</span>
+              <span class="diary-date">${escapeHtml(formatDate(entry.timestamp))}</span>
               <span class="diary-text">${escapeHtml(entry.text)}</span>
-              <button class="delete-note" type="button" title="Delete this entry" aria-label="Delete diary entry" data-action="delete-note" data-project-id="${escapeHtml(project.id)}" data-entry-id="${escapeHtml(entry.id)}">×</button>
+              <span class="note-actions">
+                <button class="edit-note" type="button" title="Edit this entry" aria-label="Edit diary entry" data-action="edit-note" data-project-id="${escapeHtml(project.id)}" data-entry-id="${escapeHtml(entry.id)}">✎</button>
+                <button class="delete-note" type="button" title="Delete this entry" aria-label="Delete diary entry" data-action="delete-note" data-project-id="${escapeHtml(project.id)}" data-entry-id="${escapeHtml(entry.id)}">×</button>
+              </span>
             </div>`).join('') : '<div class="empty-diary">No diary entries yet.</div>';
           const folderLabel = project.folderLink ? 'Edit folder link' : 'Add folder link';
           return `
             <tr class="project-row" data-project-id="${escapeHtml(project.id)}">
-              <td>
-                <div class="commission-wrap">
-                  <input class="cell-input" data-field="commission" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.commission)}" placeholder="Commission name" aria-label="Commission name">
-                  <button class="folder-btn" type="button" data-action="folder" data-project-id="${escapeHtml(project.id)}" title="${folderLabel}" aria-label="${folderLabel}">↗</button>
-                </div>
-                <div class="folder-hint">${project.folderLink ? 'Folder linked' : 'Add folder link'}</div>
-              </td>
+              <td><div class="commission-wrap">
+                <input class="cell-input" data-field="commission" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.commission)}" placeholder="Commission name" aria-label="Commission name">
+                <button class="folder-btn" type="button" data-action="folder" data-project-id="${escapeHtml(project.id)}" title="${folderLabel}" aria-label="${folderLabel}">↗</button>
+              </div><div class="folder-hint">${project.folderLink ? 'Folder linked' : 'Add folder link'}</div></td>
               <td><input class="cell-input" data-field="customer" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.customer)}" placeholder="Customer" aria-label="Customer"></td>
               <td><input class="cell-input" data-field="machine" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.machine)}" placeholder="Machine" aria-label="Machine"></td>
-              <td><input class="cell-input stage-input" list="stageOptions" data-field="stage" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.stage)}" placeholder="Overall stage" aria-label="Overall stage"></td>
-              <td><input class="cell-input date-input" type="date" data-field="fatDate" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.fatDate)}" aria-label="FAT date"></td>
-              <td><div class="price-wrap"><input class="cell-input price-input" type="number" min="0" step="0.01" data-field="totalPrice" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.totalPrice)}" placeholder="0.00" aria-label="Total price"></div></td>
-              <td class="diary-cell">
-                <div class="diary-scroll" tabindex="0" aria-label="Scrollable diary for ${escapeHtml(project.commission || 'new project')}">${diaryHtml}</div>
-                <div class="diary-compose">
-                  <textarea class="diary-input" data-note-input="${escapeHtml(project.id)}" rows="1" placeholder="Write a new activity or update…" aria-label="New diary entry"></textarea>
-                  <button class="add-note" type="button" data-action="add-note" data-project-id="${escapeHtml(project.id)}">＋ Add</button>
-                </div>
-              </td>
+              <td><div class="stage-wrap"><span class="stage-dot ${stageClass(project.stage)}" title="${escapeHtml(project.stage || 'No stage selected')}"></span><input class="cell-input stage-input" list="stageOptions" data-field="stage" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.stage)}" placeholder="Overall stage" aria-label="Overall stage"></div></td>
+              <td><input class="cell-input date-input${isFatSoon(project.fatDate) ? ' fat-soon' : ''}" type="date" data-field="fatDate" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.fatDate)}" aria-label="FAT date"></td>
+              <td><div class="price-wrap"><input class="cell-input price-input" type="text" inputmode="decimal" data-field="totalPrice" data-id="${escapeHtml(project.id)}" value="${escapeHtml(formatPrice(project.totalPrice))}" placeholder="100.000,00" aria-label="Total price"></div></td>
+              <td class="diary-cell"><div class="diary-scroll" tabindex="0" aria-label="Scrollable diary for ${escapeHtml(project.commission || 'new project')}">${diaryHtml}</div>
+                <div class="diary-compose"><textarea class="diary-input" data-note-input="${escapeHtml(project.id)}" rows="1" placeholder="Write a new activity or update…" aria-label="New diary entry"></textarea><button class="add-note" type="button" data-action="add-note" data-project-id="${escapeHtml(project.id)}">＋ Add</button></div></td>
               <td><button class="icon-btn delete-project" type="button" data-action="delete-project" data-project-id="${escapeHtml(project.id)}" title="Delete project" aria-label="Delete project">×</button></td>
             </tr>`;
         }).join('');
         emptyState.style.display = projects.length ? 'none' : 'block';
-        if (projects.length && !visible.length) {
-          emptyState.style.display = 'block';
-          emptyState.innerHTML = '<strong>No matching projects</strong><p>Try a different search.</p>';
-        } else if (!projects.length) {
-          emptyState.innerHTML = '<strong>Your project list is empty</strong><p>Add your first project. Your changes are saved automatically in this browser.</p><button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add first project</button>';
-        }
+        if (projects.length && !visible.length) { emptyState.style.display = 'block'; emptyState.innerHTML = '<strong>No matching projects</strong><p>Try a different search.</p>'; }
+        else if (!projects.length) { emptyState.innerHTML = '<strong>Your project list is empty</strong><p>Add your first project. Your changes are saved automatically in this browser.</p><button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add first project</button>'; }
         projectCount.textContent = `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`;
         const entries = projects.reduce((total, project) => total + project.diary.length, 0);
         diaryCount.textContent = `${entries} ${entries === 1 ? 'diary entry' : 'diary entries'}`;
         document.querySelectorAll('thead [data-sort]').forEach(button => {
-          const mark = button.querySelector('.sort-mark');
-          mark.textContent = sortState.key === button.dataset.sort ? (sortState.direction === 'asc' ? '↑' : '↓') : '';
+          const mark = button.querySelector('.sort-mark'); mark.textContent = sortState.key === button.dataset.sort ? (sortState.direction === 'asc' ? '↑' : '↓') : '';
         });
       }
       function addProject() {
         const project = normalizeProject({id:makeId(), commission:'', customer:'', machine:'', stage:'', fatDate:'', totalPrice:'', folderLink:'', diary:[]});
-        projects.unshift(project);
-        saveProjects();
-        render();
+        projects.unshift(project); saveProjects(); render();
         const input = rowsEl.querySelector(`[data-field="commission"][data-id="${CSS.escape(project.id)}"]`);
-        if (input) input.focus();
-        showToast('New project row added.');
+        if (input) input.focus(); showToast('New project row added.');
       }
       function getProject(id) { return projects.find(project => project.id === id); }
       function addDiaryEntry(id) {
-        const project = getProject(id);
-        const input = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`);
+        const project = getProject(id); const input = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`);
         if (!project || !input) return;
-        const text = input.value.trim();
-        if (!text) { input.focus(); return; }
+        const text = input.value.trim(); if (!text) { input.focus(); return; }
         project.diary.push({id:makeId(), timestamp:new Date().toISOString(), text});
-        saveProjects();
-        render();
+        saveProjects(); render();
         const row = rowsEl.querySelector(`tr[data-project-id="${CSS.escape(id)}"]`);
-        const diaryScroll = row && row.querySelector('.diary-scroll');
-        if (diaryScroll) diaryScroll.scrollTop = 0;
-        const newInput = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`);
-        if (newInput) newInput.focus();
-        showToast('Diary entry saved with current date and time.');
+        const diaryScroll = row && row.querySelector('.diary-scroll'); if (diaryScroll) diaryScroll.scrollTop = 0;
+        const newInput = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`); if (newInput) newInput.focus();
+        showToast('Diary entry saved with today’s date.');
+      }
+      function openNoteEditor(projectId, entryId) {
+        const project = getProject(projectId); const entry = project && project.diary.find(item => item.id === entryId);
+        if (!entry) return;
+        editingNote = {projectId, entryId}; noteEditInput.value = entry.text; noteModal.classList.add('show');
+        setTimeout(() => noteEditInput.focus(), 20);
+      }
+      function closeNoteEditor() { noteModal.classList.remove('show'); editingNote = null; }
+      function saveNoteEdit() {
+        if (!editingNote) return;
+        const project = getProject(editingNote.projectId);
+        const entry = project && project.diary.find(item => item.id === editingNote.entryId);
+        const text = noteEditInput.value.trim();
+        if (!text) { showToast('A diary entry cannot be empty.'); noteEditInput.focus(); return; }
+        if (entry) { entry.text = text; saveProjects(); render(); showToast('Diary entry updated.'); }
+        closeNoteEditor();
       }
       function openFolderEditor(id) {
-        const project = getProject(id);
-        if (!project) return;
-        editingFolderId = id;
-        folderInput.value = project.folderLink || '';
-        folderModal.classList.add('show');
+        const project = getProject(id); if (!project) return;
+        editingFolderId = id; folderInput.value = project.folderLink || ''; folderModal.classList.add('show');
         setTimeout(() => folderInput.focus(), 20);
       }
-      function closeFolderEditor() {
-        folderModal.classList.remove('show');
-        editingFolderId = null;
-      }
+      function closeFolderEditor() { folderModal.classList.remove('show'); editingFolderId = null; }
       async function copyText(text) {
         try {
           if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-          else {
-            const helper = document.createElement('textarea'); helper.value = text; helper.style.position='fixed'; helper.style.opacity='0'; document.body.appendChild(helper); helper.select(); document.execCommand('copy'); helper.remove();
-          }
+          else { const helper = document.createElement('textarea'); helper.value = text; helper.style.position='fixed'; helper.style.opacity='0'; document.body.appendChild(helper); helper.select(); document.execCommand('copy'); helper.remove(); }
           showToast('Folder path copied. Paste it into File Explorer.');
-        } catch (error) {
-          window.prompt('Copy this folder path:', text);
-        }
+        } catch (error) { window.prompt('Copy this folder path:', text); }
       }
       function openOrCopyFolder(id) {
-        const project = getProject(id);
-        if (!project || !project.folderLink) { openFolderEditor(id); return; }
+        const project = getProject(id); if (!project || !project.folderLink) { openFolderEditor(id); return; }
         const link = project.folderLink.trim();
-        if (/^https?:\/\//i.test(link)) {
-          window.open(link, '_blank', 'noopener,noreferrer');
-        } else {
-          copyText(link);
-        }
+        if (/^https?:\/\//i.test(link)) window.open(link, '_blank', 'noopener,noreferrer'); else copyText(link);
       }
       function exportBackup() {
-        const payload = {app:'Bocedi Project Tracker', version:1, exportedAt:new Date().toISOString(), projects};
-        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = `Bocedi_Project_Tracker_Backup_${new Date().toISOString().slice(0,10)}.json`;
-        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
-        showToast('Backup exported. Keep it in a safe place.');
+        const payload = {app:'Bocedi Project Tracker', version:2, exportedAt:new Date().toISOString(), projects};
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'}); const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a'); anchor.href = url; anchor.download = `Bocedi_Project_Tracker_Backup_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url); showToast('Backup exported. Keep it in a safe place.');
       }
       function importBackup(file) {
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(String(reader.result || '{}'));
-            const incoming = Array.isArray(parsed) ? parsed : parsed.projects;
+            const parsed = JSON.parse(String(reader.result || '{}')); const incoming = Array.isArray(parsed) ? parsed : parsed.projects;
             if (!Array.isArray(incoming)) throw new Error('The selected file does not contain a project list.');
             if (!confirm(`Import ${incoming.length} project(s)? This will replace the current list in this browser.`)) return;
-            projects = incoming.map(normalizeProject);
-            saveProjects(); render(); showToast('Backup imported successfully.');
-          } catch (error) {
-            alert('Could not import this backup: ' + error.message);
-          }
-        };
-        reader.readAsText(file);
+            projects = incoming.map(normalizeProject); saveProjects(); render(); showToast('Backup imported successfully.');
+          } catch (error) { alert('Could not import this backup: ' + error.message); }
+        }; reader.readAsText(file);
+      }
+      function loadColumnWidths() {
+        try {
+          const widths = JSON.parse(localStorage.getItem(WIDTHS_KEY) || '{}');
+          document.querySelectorAll('col[data-column]').forEach(col => {
+            const width = Number(widths[col.dataset.column]); if (Number.isFinite(width) && width > 35) col.style.width = width + 'px';
+          });
+        } catch (_) { /* use defaults */ }
+      }
+      function saveColumnWidths() {
+        const widths = {};
+        document.querySelectorAll('col[data-column]').forEach(col => { widths[col.dataset.column] = Math.round(col.getBoundingClientRect().width); });
+        try { localStorage.setItem(WIDTHS_KEY, JSON.stringify(widths)); } catch (_) { /* optional preference */ }
+      }
+      function beginColumnResize(event, header) {
+        if (event.button !== 0) return;
+        const key = header.dataset.columnResize; const col = document.querySelector(`col[data-column="${key}"]`);
+        if (!col) return;
+        event.preventDefault();
+        resizeState = {key, col, startX:event.clientX, startWidth:col.getBoundingClientRect().width, handle:event.currentTarget};
+        resizeState.handle.classList.add('dragging'); document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none';
+      }
+      function moveColumnResize(event) {
+        if (!resizeState) return;
+        const min = resizeState.key === 'diary' ? 360 : (resizeState.key === 'actions' ? 40 : 85);
+        resizeState.col.style.width = Math.max(min, resizeState.startWidth + event.clientX - resizeState.startX) + 'px';
+      }
+      function endColumnResize() {
+        if (!resizeState) return;
+        resizeState.handle.classList.remove('dragging'); resizeState = null;
+        document.body.style.cursor = ''; document.body.style.userSelect = ''; saveColumnWidths();
       }
 
       document.getElementById('addProjectBtn').addEventListener('click', addProject);
       emptyState.addEventListener('click', event => { if (event.target.closest('#emptyAddBtn')) addProject(); });
       document.getElementById('exportBtn').addEventListener('click', exportBackup);
       document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
-      document.getElementById('importFile').addEventListener('change', event => {
-        const file = event.target.files && event.target.files[0];
-        if (file) importBackup(file);
-        event.target.value = '';
-      });
+      document.getElementById('importFile').addEventListener('change', event => { const file = event.target.files && event.target.files[0]; if (file) importBackup(file); event.target.value = ''; });
       searchInput.addEventListener('input', render);
       document.querySelector('thead').addEventListener('click', event => {
-        const button = event.target.closest('[data-sort]');
-        if (!button) return;
+        const button = event.target.closest('[data-sort]'); if (!button) return;
         const key = button.dataset.sort;
-        if (sortState.key === key) sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
-        else sortState = {key, direction:'asc'};
+        if (sortState.key === key) sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc'; else sortState = {key, direction:'asc'};
         render();
       });
+      document.querySelectorAll('thead th').forEach((header, index) => {
+        if (index === 7) return;
+        const col = document.querySelectorAll('col[data-column]')[index];
+        if (!col) return;
+        header.classList.add('resizable'); header.dataset.columnResize = col.dataset.column;
+        const handle = document.createElement('span'); handle.className = 'column-resizer'; handle.setAttribute('aria-hidden','true');
+        handle.addEventListener('pointerdown', event => beginColumnResize(event, header)); header.appendChild(handle);
+      });
+      document.addEventListener('pointermove', moveColumnResize);
+      document.addEventListener('pointerup', endColumnResize);
       rowsEl.addEventListener('input', event => {
-        const field = event.target.dataset.field;
-        const id = event.target.dataset.id;
+        const field = event.target.dataset.field; const id = event.target.dataset.id;
         if (!field || !id) return;
-        const project = getProject(id);
-        if (!project) return;
-        project[field] = field === 'totalPrice' ? event.target.value : event.target.value;
+        const project = getProject(id); if (!project) return;
+        if (field === 'totalPrice') return;
+        project[field] = event.target.value;
+        if (field === 'stage') updateStageDot(event.target);
+        if (field === 'fatDate') updateFatDate(event.target);
         saveProjects();
       });
       rowsEl.addEventListener('change', event => {
-        const field = event.target.dataset.field;
-        const id = event.target.dataset.id;
+        const field = event.target.dataset.field; const id = event.target.dataset.id;
         if (!field || !id) return;
-        const project = getProject(id);
-        if (project) { project[field] = event.target.value; saveProjects(); }
+        const project = getProject(id); if (!project) return;
+        if (field === 'totalPrice') {
+          const parsed = parsePrice(event.target.value);
+          if (parsed === null) { event.target.value = formatPrice(project.totalPrice); showToast('Enter a valid amount, for example 100.000,00.'); return; }
+          project.totalPrice = parsed; event.target.value = formatPrice(parsed);
+        } else project[field] = event.target.value;
+        if (field === 'stage') updateStageDot(event.target);
+        if (field === 'fatDate') updateFatDate(event.target);
+        saveProjects();
+      });
+      rowsEl.addEventListener('focusin', event => {
+        if (event.target.matches('.price-input')) {
+          const parsed = parsePrice(event.target.value); if (parsed !== null && parsed !== '') event.target.value = String(parsed).replace('.', ',');
+        }
+      });
+      rowsEl.addEventListener('focusout', event => {
+        if (event.target.matches('.price-input')) {
+          const project = getProject(event.target.dataset.id); if (project) event.target.value = formatPrice(project.totalPrice);
+        }
       });
       rowsEl.addEventListener('click', event => {
-        const button = event.target.closest('[data-action]');
-        if (!button) return;
-        const action = button.dataset.action;
-        const projectId = button.dataset.projectId;
+        const button = event.target.closest('[data-action]'); if (!button) return;
+        const action = button.dataset.action; const projectId = button.dataset.projectId;
         if (action === 'add-note') addDiaryEntry(projectId);
         if (action === 'folder') openOrCopyFolder(projectId);
+        if (action === 'edit-note') openNoteEditor(projectId, button.dataset.entryId);
         if (action === 'delete-project') {
           const project = getProject(projectId);
-          if (project && confirm(`Delete project ${project.commission || '(unnamed)'} and its diary?`)) {
-            projects = projects.filter(item => item.id !== projectId); saveProjects(); render(); showToast('Project deleted.');
-          }
+          if (project && confirm(`Delete project ${project.commission || '(unnamed)'} and its diary?`)) { projects = projects.filter(item => item.id !== projectId); saveProjects(); render(); showToast('Project deleted.'); }
         }
         if (action === 'delete-note') {
-          const entryId = button.dataset.entryId;
-          const project = getProject(projectId);
-          if (project && confirm('Delete this diary entry?')) {
-            project.diary = project.diary.filter(entry => entry.id !== entryId); saveProjects(); render();
-          }
+          const project = getProject(projectId); const entryId = button.dataset.entryId;
+          if (project && confirm('Delete this diary entry?')) { project.diary = project.diary.filter(entry => entry.id !== entryId); saveProjects(); render(); showToast('Diary entry deleted.'); }
         }
       });
       rowsEl.addEventListener('keydown', event => {
-        if (event.target.matches('.diary-input') && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-          const id = event.target.dataset.noteInput;
-          addDiaryEntry(id);
-        }
+        if (event.target.matches('.diary-input') && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) addDiaryEntry(event.target.dataset.noteInput);
       });
       document.getElementById('folderCancel').addEventListener('click', closeFolderEditor);
       document.getElementById('folderSave').addEventListener('click', () => {
-        const project = getProject(editingFolderId);
-        if (project) { project.folderLink = folderInput.value.trim(); saveProjects(); render(); }
-        closeFolderEditor();
-        showToast('Project folder link saved.');
+        const project = getProject(editingFolderId); if (project) { project.folderLink = folderInput.value.trim(); saveProjects(); render(); }
+        closeFolderEditor(); showToast('Project folder link saved.');
       });
       folderModal.addEventListener('click', event => { if (event.target === folderModal) closeFolderEditor(); });
       folderInput.addEventListener('keydown', event => { if (event.key === 'Enter') document.getElementById('folderSave').click(); if (event.key === 'Escape') closeFolderEditor(); });
+      document.getElementById('noteCancel').addEventListener('click', closeNoteEditor);
+      document.getElementById('noteSave').addEventListener('click', saveNoteEdit);
+      noteModal.addEventListener('click', event => { if (event.target === noteModal) closeNoteEditor(); });
+      noteEditInput.addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) saveNoteEdit(); if (event.key === 'Escape') closeNoteEditor(); });
 
-      render();
+      loadColumnWidths(); render();
     })();
   </script>
 </body>
