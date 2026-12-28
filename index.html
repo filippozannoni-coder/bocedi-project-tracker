@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d3d">
+  <title>Bocedi · Project Tracker</title>
+  <style>
+    :root {
+      --ink: #172b3a;
+      --muted: #71808b;
+      --line: #e2e8ec;
+      --paper: #f4f7f8;
+      --white: #ffffff;
+      --navy: #18384b;
+      --teal: #167c80;
+      --teal-soft: #e7f3f2;
+      --gold: #c58b38;
+      --red: #b94a48;
+      --shadow: 0 8px 26px rgba(23,43,58,.07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { background: var(--navy); color: white; padding: 21px 28px 18px; }
+    .topbar-inner { max-width: 1800px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display:flex; align-items:center; gap:14px; min-width: 240px; }
+    .brand-mark { width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; display:grid; place-items:center; font-weight:800; letter-spacing:-1px; color:#d5eeee; }
+    .brand h1 { font-size: 17px; line-height:1.15; margin:0; letter-spacing:.11em; font-weight:750; }
+    .brand p { margin:5px 0 0; color:#b8c8d0; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+    .top-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
+    .btn { border:1px solid transparent; border-radius:8px; padding:9px 13px; font-size:12px; font-weight:650; transition:.15s ease; }
+    .btn-primary { background:var(--teal); color:white; }
+    .btn-primary:hover { background:#12696d; }
+    .btn-ghost { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.19); color:white; }
+    .btn-ghost:hover { background:rgba(255,255,255,.16); }
+    .page { max-width:1800px; margin:0 auto; padding:22px 28px 34px; }
+    .intro { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:16px; }
+    .intro h2 { margin:0; font-size:22px; letter-spacing:-.035em; font-weight:720; }
+    .intro p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .tools { display:flex; align-items:center; gap:9px; }
+    .search { width:230px; border:1px solid var(--line); background:white; border-radius:8px; padding:9px 11px; color:var(--ink); outline:none; font-size:12px; }
+    .search:focus, .cell-input:focus, .diary-input:focus { border-color:#83b8b8; box-shadow:0 0 0 3px rgba(22,124,128,.10); }
+    .summary { display:flex; gap:9px; align-items:center; margin-bottom:13px; color:var(--muted); font-size:11px; }
+    .summary strong { color:var(--ink); font-size:13px; }
+    .table-shell { background:white; border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); overflow:hidden; }
+    .table-scroll { overflow-x:auto; }
+    table { border-collapse:separate; border-spacing:0; width:100%; min-width:1240px; table-layout:fixed; }
+    col.commission { width:160px; }
+    col.customer { width:130px; }
+    col.machine { width:120px; }
+    col.stage { width:125px; }
+    col.fat { width:110px; }
+    col.price { width:115px; }
+    col.diary { width:auto; min-width:430px; }
+    col.actions { width:42px; }
+    thead th { position:sticky; top:0; z-index:2; background:#f7f9fa; color:#637480; border-bottom:1px solid var(--line); text-align:left; padding:12px 10px; font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:750; }
+    thead th button { background:none; border:0; padding:0; color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; display:inline-flex; align-items:center; gap:5px; }
+    thead th button:hover { color:var(--teal); }
+    tbody tr.project-row td { border-bottom:1px solid var(--line); padding:11px 9px; vertical-align:top; background:white; }
+    tbody tr.project-row:last-child td { border-bottom:0; }
+    tbody tr.project-row:hover td { background:#fcfdfd; }
+    .cell-input { width:100%; min-width:0; border:1px solid transparent; background:transparent; color:var(--ink); border-radius:6px; padding:7px 6px; font-size:12px; outline:none; }
+    .cell-input:hover { border-color:#e7ecef; background:#fff; }
+    .cell-input::placeholder { color:#aab4bb; }
+    .commission-wrap { display:flex; gap:3px; align-items:center; }
+    .commission-wrap .cell-input { font-weight:750; color:var(--navy); }
+    .folder-btn, .icon-btn { border:0; background:transparent; color:#81909a; border-radius:6px; width:27px; height:28px; display:grid; place-items:center; flex:0 0 auto; }
+    .folder-btn:hover, .icon-btn:hover { background:var(--teal-soft); color:var(--teal); }
+    .folder-hint { font-size:9px; color:#9aa6ad; padding-left:7px; margin-top:1px; }
+    .stage-input { background:#f4f7f8; border-color:#edf1f3; font-weight:650; color:#365365; }
+    .date-input { color:#425966; }
+    .price-wrap { position:relative; }
+    .price-wrap:before { content:"€"; position:absolute; left:7px; top:13px; color:#87949c; font-size:11px; pointer-events:none; }
+    .price-input { padding-left:20px; text-align:right; font-variant-numeric:tabular-nums; }
+    .diary-cell { min-width:0; }
+    .diary-scroll { height:126px; overflow-y:auto; overscroll-behavior:contain; border:1px solid #e8edef; border-radius:8px; background:#fbfcfc; padding:7px 9px; scrollbar-width:thin; scrollbar-color:#c4d0d5 transparent; }
+    .diary-scroll::-webkit-scrollbar { width:7px; }
+    .diary-scroll::-webkit-scrollbar-thumb { background:#c4d0d5; border-radius:8px; }
+    .diary-entry { padding:5px 0 7px; border-bottom:1px solid #edf1f2; display:grid; grid-template-columns:105px minmax(0,1fr) 22px; gap:8px; align-items:start; }
+    .diary-entry:last-child { border-bottom:0; }
+    .diary-date { font-size:10px; color:#82919a; white-space:nowrap; padding-top:2px; font-variant-numeric:tabular-nums; }
+    .diary-text { font-size:11px; line-height:1.45; color:#344c5a; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .delete-note { border:0; background:transparent; color:#aab4bb; font-size:15px; line-height:1; padding:0; }
+    .delete-note:hover { color:var(--red); }
+    .empty-diary { color:#9aa6ad; font-size:11px; font-style:italic; padding:9px 2px; }
+    .diary-compose { display:flex; gap:6px; margin-top:7px; align-items:stretch; }
+    .diary-input { min-width:0; flex:1; resize:vertical; min-height:34px; max-height:75px; border:1px solid #e5ebee; border-radius:7px; padding:7px 8px; font-size:11px; line-height:1.35; outline:none; color:var(--ink); }
+    .add-note { border:0; background:var(--teal); color:white; border-radius:7px; padding:0 10px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .add-note:hover { background:#12696d; }
+    .delete-project { color:#aab4bb; font-size:17px; }
+    .delete-project:hover { color:var(--red); background:#fff0ef; }
+    .empty-state { padding:54px 20px; text-align:center; color:var(--muted); }
+    .empty-state strong { display:block; color:var(--ink); font-size:15px; margin-bottom:7px; }
+    .empty-state p { margin:0 0 16px; font-size:12px; }
+    .footer { margin-top:12px; display:flex; justify-content:space-between; gap:15px; color:#89969e; font-size:10px; }
+    .saved-indicator { display:inline-flex; align-items:center; gap:6px; }
+    .saved-dot { width:6px; height:6px; border-radius:50%; background:#4d9b78; }
+    .toast { position:fixed; bottom:22px; right:22px; z-index:20; background:#18384b; color:white; padding:11px 15px; border-radius:9px; box-shadow:var(--shadow); font-size:12px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .modal-backdrop { position:fixed; inset:0; z-index:30; background:rgba(15,35,48,.42); display:none; align-items:center; justify-content:center; padding:20px; }
+    .modal-backdrop.show { display:flex; }
+    .modal { width:min(460px,100%); background:white; border-radius:14px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .modal h3 { margin:0 0 8px; font-size:18px; }
+    .modal p { color:var(--muted); font-size:12px; line-height:1.5; margin:0 0 16px; }
+    .modal label { display:block; font-size:11px; font-weight:700; color:#526571; margin-bottom:6px; }
+    .modal input { width:100%; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; margin-bottom:15px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
+    .btn-light { background:#f1f4f5; color:#425966; border-color:#e4eaed; }
+    .btn-light:hover { background:#e8eef0; }
+    @media (max-width:760px) {
+      .topbar { padding:16px; }
+      .topbar-inner, .intro { align-items:flex-start; flex-direction:column; }
+      .top-actions { justify-content:flex-start; }
+      .page { padding:18px 12px 28px; }
+      .tools { width:100%; }
+      .search { width:100%; }
+      .footer { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div>
+          <h1>BOCEDI · PROJECT TRACKER</h1>
+          <p>Personal project overview</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-ghost" id="exportBtn" type="button">↓ Export backup</button>
+        <button class="btn btn-ghost" id="importBtn" type="button">↑ Import backup</button>
+        <button class="btn btn-primary" id="addProjectBtn" type="button">＋ Add project</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="intro">
+      <div>
+        <h2>Project overview</h2>
+        <p>One row per project. Keep the essential information and the full activity diary in view.</p>
+      </div>
+      <div class="tools">
+        <input id="searchInput" class="search" type="search" placeholder="Search commission, customer, machine…" aria-label="Search projects">
+      </div>
+    </div>
+
+    <div class="summary">
+      <strong id="projectCount">0 projects</strong>
+      <span>·</span>
+      <span id="diaryCount">0 diary entries</span>
+    </div>
+
+    <section class="table-shell" aria-label="Project list">
+      <div class="table-scroll">
+        <table>
+          <colgroup>
+            <col class="commission"><col class="customer"><col class="machine"><col class="stage"><col class="fat"><col class="price"><col class="diary"><col class="actions">
+          </colgroup>
+          <thead>
+            <tr>
+              <th><button data-sort="commission">Commission <span class="sort-mark"></span></button></th>
+              <th><button data-sort="customer">Customer <span class="sort-mark"></span></button></th>
+              <th><button data-sort="machine">Machine <span class="sort-mark"></span></button></th>
+              <th><button data-sort="stage">Overall stage <span class="sort-mark"></span></button></th>
+              <th><button data-sort="fatDate">FAT date <span class="sort-mark"></span></button></th>
+              <th><button data-sort="totalPrice">Total price <span class="sort-mark"></span></button></th>
+              <th>Latest notes / activities <span style="font-weight:500;letter-spacing:0;text-transform:none">· scroll inside each diary</span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="projectRows"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state">
+        <strong>Your project list is empty</strong>
+        <p>Add your first project. Your changes are saved automatically in this browser.</p>
+        <button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add first project</button>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span class="saved-indicator"><span class="saved-dot"></span><span id="saveStatus">Saved locally in this browser</span></span>
+      <span>Tip: use the mouse wheel inside a diary to browse previous entries.</span>
+    </div>
+  </main>
+
+  <datalist id="stageOptions">
+    <option value="Engineering"></option>
+    <option value="Purchasing"></option>
+    <option value="Assembly"></option>
+    <option value="FAT"></option>
+    <option value="Installation"></option>
+    <option value="SAT"></option>
+    <option value="Completed"></option>
+    <option value="On hold"></option>
+  </datalist>
+
+  <div class="modal-backdrop" id="folderModal" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+    <div class="modal">
+      <h3 id="folderTitle">Project folder link</h3>
+      <p>Paste a web link or the Windows network path to the project folder. Web links can open directly. Network paths can be copied and pasted into File Explorer.</p>
+      <label for="folderInput">Folder URL or path</label>
+      <input id="folderInput" type="text" placeholder="https://… or \\server\folder\project">
+      <div class="modal-actions">
+        <button class="btn btn-light" id="folderCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="folderSave" type="button">Save link</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'bocedi-project-tracker-v1';
+      const rowsEl = document.getElementById('projectRows');
+      const emptyState = document.getElementById('emptyState');
+      const searchInput = document.getElementById('searchInput');
+      const projectCount = document.getElementById('projectCount');
+      const diaryCount = document.getElementById('diaryCount');
+      const saveStatus = document.getElementById('saveStatus');
+      const toastEl = document.getElementById('toast');
+      const folderModal = document.getElementById('folderModal');
+      const folderInput = document.getElementById('folderInput');
+      let projects = loadProjects();
+      let sortState = { key: 'commission', direction: 'asc' };
+      let editingFolderId = null;
+      let toastTimer = null;
+
+      function makeId() {
+        return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+      }
+      function loadProjects() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed.map(normalizeProject) : [];
+        } catch (error) {
+          console.warn('Could not read local project data:', error);
+          return [];
+        }
+      }
+      function normalizeProject(project) {
+        return {
+          id: project.id || makeId(),
+          commission: project.commission || '',
+          customer: project.customer || '',
+          machine: project.machine || '',
+          stage: project.stage || '',
+          fatDate: project.fatDate || '',
+          totalPrice: project.totalPrice ?? '',
+          folderLink: project.folderLink || '',
+          diary: Array.isArray(project.diary) ? project.diary.map(entry => ({
+            id: entry.id || makeId(),
+            timestamp: entry.timestamp || new Date().toISOString(),
+            text: String(entry.text || '')
+          })) : []
+        };
+      }
+      function saveProjects() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+          saveStatus.textContent = 'Saved locally · ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        } catch (error) {
+          saveStatus.textContent = 'Save error · export a backup';
+          showToast('Could not save. Export a backup and check browser storage.');
+          console.error(error);
+        }
+      }
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      }
+      function formatDateTime(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return '';
+        return new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(date);
+      }
+      function formatPrice(value) {
+        if (value === '' || value === null || value === undefined) return '';
+        const number = Number(value);
+        if (!Number.isFinite(number)) return String(value);
+        return new Intl.NumberFormat('en-GB', {maximumFractionDigits:2}).format(number);
+      }
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+      function filteredAndSortedProjects() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = projects.filter(project => [project.commission, project.customer, project.machine, project.stage].join(' ').toLowerCase().includes(query));
+        const {key, direction} = sortState;
+        return filtered.slice().sort((a,b) => {
+          let av = a[key] ?? '', bv = b[key] ?? '';
+          if (key === 'totalPrice') { av = Number(av || 0); bv = Number(bv || 0); }
+          if (key === 'fatDate') { av = av || '9999-12-31'; bv = bv || '9999-12-31'; }
+          const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), 'en', {numeric:true, sensitivity:'base'});
+          return direction === 'asc' ? result : -result;
+        });
+      }
+      function render() {
+        const visible = filteredAndSortedProjects();
+        rowsEl.innerHTML = visible.map(project => {
+          const diary = project.diary.slice().sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+          const diaryHtml = diary.length ? diary.map(entry => `
+            <div class="diary-entry">
+              <span class="diary-date">${escapeHtml(formatDateTime(entry.timestamp))}</span>
+              <span class="diary-text">${escapeHtml(entry.text)}</span>
+              <button class="delete-note" type="button" title="Delete this entry" aria-label="Delete diary entry" data-action="delete-note" data-project-id="${escapeHtml(project.id)}" data-entry-id="${escapeHtml(entry.id)}">×</button>
+            </div>`).join('') : '<div class="empty-diary">No diary entries yet.</div>';
+          const folderLabel = project.folderLink ? 'Edit folder link' : 'Add folder link';
+          return `
+            <tr class="project-row" data-project-id="${escapeHtml(project.id)}">
+              <td>
+                <div class="commission-wrap">
+                  <input class="cell-input" data-field="commission" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.commission)}" placeholder="Commission name" aria-label="Commission name">
+                  <button class="folder-btn" type="button" data-action="folder" data-project-id="${escapeHtml(project.id)}" title="${folderLabel}" aria-label="${folderLabel}">↗</button>
+                </div>
+                <div class="folder-hint">${project.folderLink ? 'Folder linked' : 'Add folder link'}</div>
+              </td>
+              <td><input class="cell-input" data-field="customer" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.customer)}" placeholder="Customer" aria-label="Customer"></td>
+              <td><input class="cell-input" data-field="machine" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.machine)}" placeholder="Machine" aria-label="Machine"></td>
+              <td><input class="cell-input stage-input" list="stageOptions" data-field="stage" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.stage)}" placeholder="Overall stage" aria-label="Overall stage"></td>
+              <td><input class="cell-input date-input" type="date" data-field="fatDate" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.fatDate)}" aria-label="FAT date"></td>
+              <td><div class="price-wrap"><input class="cell-input price-input" type="number" min="0" step="0.01" data-field="totalPrice" data-id="${escapeHtml(project.id)}" value="${escapeHtml(project.totalPrice)}" placeholder="0.00" aria-label="Total price"></div></td>
+              <td class="diary-cell">
+                <div class="diary-scroll" tabindex="0" aria-label="Scrollable diary for ${escapeHtml(project.commission || 'new project')}">${diaryHtml}</div>
+                <div class="diary-compose">
+                  <textarea class="diary-input" data-note-input="${escapeHtml(project.id)}" rows="1" placeholder="Write a new activity or update…" aria-label="New diary entry"></textarea>
+                  <button class="add-note" type="button" data-action="add-note" data-project-id="${escapeHtml(project.id)}">＋ Add</button>
+                </div>
+              </td>
+              <td><button class="icon-btn delete-project" type="button" data-action="delete-project" data-project-id="${escapeHtml(project.id)}" title="Delete project" aria-label="Delete project">×</button></td>
+            </tr>`;
+        }).join('');
+        emptyState.style.display = projects.length ? 'none' : 'block';
+        if (projects.length && !visible.length) {
+          emptyState.style.display = 'block';
+          emptyState.innerHTML = '<strong>No matching projects</strong><p>Try a different search.</p>';
+        } else if (!projects.length) {
+          emptyState.innerHTML = '<strong>Your project list is empty</strong><p>Add your first project. Your changes are saved automatically in this browser.</p><button class="btn btn-primary" id="emptyAddBtn" type="button">＋ Add first project</button>';
+        }
+        projectCount.textContent = `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`;
+        const entries = projects.reduce((total, project) => total + project.diary.length, 0);
+        diaryCount.textContent = `${entries} ${entries === 1 ? 'diary entry' : 'diary entries'}`;
+        document.querySelectorAll('thead [data-sort]').forEach(button => {
+          const mark = button.querySelector('.sort-mark');
+          mark.textContent = sortState.key === button.dataset.sort ? (sortState.direction === 'asc' ? '↑' : '↓') : '';
+        });
+      }
+      function addProject() {
+        const project = normalizeProject({id:makeId(), commission:'', customer:'', machine:'', stage:'', fatDate:'', totalPrice:'', folderLink:'', diary:[]});
+        projects.unshift(project);
+        saveProjects();
+        render();
+        const input = rowsEl.querySelector(`[data-field="commission"][data-id="${CSS.escape(project.id)}"]`);
+        if (input) input.focus();
+        showToast('New project row added.');
+      }
+      function getProject(id) { return projects.find(project => project.id === id); }
+      function addDiaryEntry(id) {
+        const project = getProject(id);
+        const input = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`);
+        if (!project || !input) return;
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+        project.diary.push({id:makeId(), timestamp:new Date().toISOString(), text});
+        saveProjects();
+        render();
+        const row = rowsEl.querySelector(`tr[data-project-id="${CSS.escape(id)}"]`);
+        const diaryScroll = row && row.querySelector('.diary-scroll');
+        if (diaryScroll) diaryScroll.scrollTop = 0;
+        const newInput = document.querySelector(`[data-note-input="${CSS.escape(id)}"]`);
+        if (newInput) newInput.focus();
+        showToast('Diary entry saved with current date and time.');
+      }
+      function openFolderEditor(id) {
+        const project = getProject(id);
+        if (!project) return;
+        editingFolderId = id;
+        folderInput.value = project.folderLink || '';
+        folderModal.classList.add('show');
+        setTimeout(() => folderInput.focus(), 20);
+      }
+      function closeFolderEditor() {
+        folderModal.classList.remove('show');
+        editingFolderId = null;
+      }
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+          else {
+            const helper = document.createElement('textarea'); helper.value = text; helper.style.position='fixed'; helper.style.opacity='0'; document.body.appendChild(helper); helper.select(); document.execCommand('copy'); helper.remove();
+          }
+          showToast('Folder path copied. Paste it into File Explorer.');
+        } catch (error) {
+          window.prompt('Copy this folder path:', text);
+        }
+      }
+      function openOrCopyFolder(id) {
+        const project = getProject(id);
+        if (!project || !project.folderLink) { openFolderEditor(id); return; }
+        const link = project.folderLink.trim();
+        if (/^https?:\/\//i.test(link)) {
+          window.open(link, '_blank', 'noopener,noreferrer');
+        } else {
+          copyText(link);
+        }
+      }
+      function exportBackup() {
+        const payload = {app:'Bocedi Project Tracker', version:1, exportedAt:new Date().toISOString(), projects};
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `Bocedi_Project_Tracker_Backup_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+        showToast('Backup exported. Keep it in a safe place.');
+      }
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const incoming = Array.isArray(parsed) ? parsed : parsed.projects;
+            if (!Array.isArray(incoming)) throw new Error('The selected file does not contain a project list.');
+            if (!confirm(`Import ${incoming.length} project(s)? This will replace the current list in this browser.`)) return;
+            projects = incoming.map(normalizeProject);
+            saveProjects(); render(); showToast('Backup imported successfully.');
+          } catch (error) {
+            alert('Could not import this backup: ' + error.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById('addProjectBtn').addEventListener('click', addProject);
+      emptyState.addEventListener('click', event => { if (event.target.closest('#emptyAddBtn')) addProject(); });
+      document.getElementById('exportBtn').addEventListener('click', exportBackup);
+      document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+      document.getElementById('importFile').addEventListener('change', event => {
+        const file = event.target.files && event.target.files[0];
+        if (file) importBackup(file);
+        event.target.value = '';
+      });
+      searchInput.addEventListener('input', render);
+      document.querySelector('thead').addEventListener('click', event => {
+        const button = event.target.closest('[data-sort]');
+        if (!button) return;
+        const key = button.dataset.sort;
+        if (sortState.key === key) sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+        else sortState = {key, direction:'asc'};
+        render();
+      });
+      rowsEl.addEventListener('input', event => {
+        const field = event.target.dataset.field;
+        const id = event.target.dataset.id;
+        if (!field || !id) return;
+        const project = getProject(id);
+        if (!project) return;
+        project[field] = field === 'totalPrice' ? event.target.value : event.target.value;
+        saveProjects();
+      });
+      rowsEl.addEventListener('change', event => {
+        const field = event.target.dataset.field;
+        const id = event.target.dataset.id;
+        if (!field || !id) return;
+        const project = getProject(id);
+        if (project) { project[field] = event.target.value; saveProjects(); }
+      });
+      rowsEl.addEventListener('click', event => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        const projectId = button.dataset.projectId;
+        if (action === 'add-note') addDiaryEntry(projectId);
+        if (action === 'folder') openOrCopyFolder(projectId);
+        if (action === 'delete-project') {
+          const project = getProject(projectId);
+          if (project && confirm(`Delete project ${project.commission || '(unnamed)'} and its diary?`)) {
+            projects = projects.filter(item => item.id !== projectId); saveProjects(); render(); showToast('Project deleted.');
+          }
+        }
+        if (action === 'delete-note') {
+          const entryId = button.dataset.entryId;
+          const project = getProject(projectId);
+          if (project && confirm('Delete this diary entry?')) {
+            project.diary = project.diary.filter(entry => entry.id !== entryId); saveProjects(); render();
+          }
+        }
+      });
+      rowsEl.addEventListener('keydown', event => {
+        if (event.target.matches('.diary-input') && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          const id = event.target.dataset.noteInput;
+          addDiaryEntry(id);
+        }
+      });
+      document.getElementById('folderCancel').addEventListener('click', closeFolderEditor);
+      document.getElementById('folderSave').addEventListener('click', () => {
+        const project = getProject(editingFolderId);
+        if (project) { project.folderLink = folderInput.value.trim(); saveProjects(); render(); }
+        closeFolderEditor();
+        showToast('Project folder link saved.');
+      });
+      folderModal.addEventListener('click', event => { if (event.target === folderModal) closeFolderEditor(); });
+      folderInput.addEventListener('keydown', event => { if (event.key === 'Enter') document.getElementById('folderSave').click(); if (event.key === 'Escape') closeFolderEditor(); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
